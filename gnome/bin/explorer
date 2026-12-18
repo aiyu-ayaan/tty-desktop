@@ -1,0 +1,6 @@
+#!/bin/sh
+# explorer [path...]: open path in file manager; no arg opens $HOME
+[ $# -eq 0 ] && set -- "$HOME"
+for p in "$@"; do
+  nohup xdg-open "$p" >/dev/null 2>&1 &
+done
