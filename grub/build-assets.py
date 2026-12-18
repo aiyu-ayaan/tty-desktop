@@ -169,9 +169,9 @@ def build_ui_chrome() -> None:
         thumb.save(THEME_DIR / f"scrollbar_thumb_{suffix}.png", format="PNG")
 
     # Top statusline bar (matches #panel#panel: #11111b, 1px #313244 bottom border)
-    topbar = Image.new("RGBA", (16, 32), (*CRUST, 246))
+    topbar = Image.new("RGBA", (1920, 32), (*CRUST, 246))
     d = ImageDraw.Draw(topbar)
-    d.line([(0, 31), (15, 31)], fill=(*SURFACE0, 255), width=1)
+    d.line([(0, 31), (1919, 31)], fill=(*SURFACE0, 255), width=1)
     topbar.save(THEME_DIR / "topbar.png", format="PNG")
 
     # Active workspace-style badge on top-left (matches .tty-ws-active: #cba6f7)
@@ -316,17 +316,18 @@ def render_preview(out: Path) -> None:
     bg.alpha_composite(topbar, (0, 0))
     bg.alpha_composite(badge, (0, 0))
 
-    draw.text((16, 7), "0: GRUB", fill=(*CRUST, 255), font=f_bold_14)
+    bb = draw.textbbox((0, 0), "0: GRUB", font=f_bold_14)
+    draw.text(((112 - (bb[2] - bb[0])) // 2, 7), "0: GRUB", fill=(*CRUST, 255), font=f_bold_14)
     draw.text((128, 7), "TTY DESKTOP // BOOTLOADER", fill=(*SUBTEXT0, 255), font=f_reg_14)
     right_txt = "UEFI  |  CATPPUCCIN MOCHA"
     rb = draw.textbbox((0, 0), right_txt, font=f_reg_14)
     draw.text((w - (rb[2] - rb[0]) - 20, 7), right_txt, fill=(*OVERLAY0, 255), font=f_reg_14)
 
-    # Boot menu box: left=24%, width=52%, top=65%, height=23%
+    # Boot menu box: left=24%, width=52%, top=64%, height=24%
     mx = int(w * 0.24)
     mw = int(w * 0.52)
-    my = int(h * 0.65)
-    mh = int(h * 0.23)
+    my = int(h * 0.64)
+    mh = int(h * 0.24)
     _draw_nine_slice(bg, "menu", mx, my, mw, mh)
 
     entries = [
@@ -336,9 +337,9 @@ def render_preview(out: Path) -> None:
         ("efi", "UEFI Firmware Settings", False),
     ]
 
-    pad_x = 16
+    pad_x = 14
     pad_y = 14
-    item_h = 46
+    item_h = 42
     spacing = 4
     cur_y = my + pad_y
     for icon_name, label, selected in entries:
@@ -348,7 +349,7 @@ def render_preview(out: Path) -> None:
         bg.alpha_composite(icon, (mx + pad_x + 16, cur_y + (item_h - 24) // 2))
         txt_color = (*MAUVE, 255) if selected else (*TEXT, 255)
         font_use = f_med_16 if selected else f_reg_16
-        draw.text((mx + pad_x + 54, cur_y + 13), label, fill=txt_color, font=font_use)
+        draw.text((mx + pad_x + 54, cur_y + 11), label, fill=txt_color, font=font_use)
         cur_y += item_h + spacing
 
     # Countdown progress bar (below menu: top=90%, left=24%, width=52%, height=6px)
