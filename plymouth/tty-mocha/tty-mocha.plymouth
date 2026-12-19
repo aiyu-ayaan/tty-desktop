@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=tty-mocha
+Description=Catppuccin Mocha terminal-style boot splash matching the tty-mocha GRUB theme
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/tty-mocha
+ScriptFile=/usr/share/plymouth/themes/tty-mocha/tty-mocha.script

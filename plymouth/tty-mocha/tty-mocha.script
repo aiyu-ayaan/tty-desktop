@@ -1,0 +1,108 @@
+# tty-mocha Plymouth splash: continues the GRUB screen (same wallpaper and bottom statusline).
+# Palette: crust #11111b, subtext0 #a6adc8, text #cdd6f4, mauve #cba6f7, green #a6e3a1, red #f38ba8.
+FONT = "JetBrains Mono 13";
+BOLD = "JetBrains Mono Bold 13";
+PROMPT_FONT = "JetBrains Mono 16";
+
+Window.SetBackgroundTopColor(0.067, 0.067, 0.106);
+Window.SetBackgroundBottomColor(0.067, 0.067, 0.106);
+W = Window.GetWidth();
+H = Window.GetHeight();
+X = Window.GetX();
+Y = Window.GetY();
+
+bg = Sprite(Image("background.png").Scale(W, H));
+bg.SetPosition(X, Y, -10);
+
+# Bottom statusline: bar, BOOT badge, status text, percent, 2px progress line on its top edge.
+bar = Sprite(Image("bottombar.png").Scale(W, 32));
+bar.SetPosition(X, Y + H - 32, 1);
+badge = Sprite(Image("topbar_badge.png"));
+badge.SetPosition(X, Y + H - 31, 2);
+badge_text = Image.Text("BOOT", 0.067, 0.067, 0.106, 1, BOLD);
+badge_label = Sprite(badge_text);
+badge_label.SetPosition(X + (112 - badge_text.GetWidth()) / 2, Y + H - 16 - badge_text.GetHeight() / 2, 3);
+
+track = Sprite(Image("track.png").Scale(W, 2));
+track.SetPosition(X, Y + H - 34, 2);
+fill_image = Image("fill.png");
+fill = Sprite();
+fill.SetPosition(X, Y + H - 34, 3);
+
+status = Sprite();
+status.SetPosition(X + 128, Y + H - 25, 3);
+percent = Sprite();
+
+fun set_status(text) {
+  img = Image.Text(text, 0.651, 0.678, 0.784, 1, FONT);
+  status.SetImage(img);
+}
+set_status("starting ubuntu");
+
+# Shell prompt line under the wallpaper logo with a blinking block cursor.
+user_img = Image.Text("aiyu@tty-desktop:~$ ", 0.796, 0.651, 0.969, 1, PROMPT_FONT);
+cmd = Sprite();
+user = Sprite(user_img);
+cursor_img = Image.Text("█", 0.804, 0.839, 0.957, 1, PROMPT_FONT);
+cursor = Sprite(cursor_img);
+line_y = Y + H * 0.70;
+
+fun set_command(text, r, g, b) {
+  img = Image.Text(text, r, g, b, 1, PROMPT_FONT);
+  left = X + (W - user_img.GetWidth() - img.GetWidth() - cursor_img.GetWidth()) / 2;
+  user.SetPosition(left, line_y, 4);
+  cmd.SetImage(img);
+  cmd.SetPosition(left + user_img.GetWidth(), line_y, 4);
+  cursor.SetPosition(left + user_img.GetWidth() + img.GetWidth(), line_y, 4);
+}
+set_command("systemctl start graphical.target", 0.804, 0.839, 0.957);
+
+if (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot") {
+  set_command("systemctl " + Plymouth.GetMode(), 0.804, 0.839, 0.957);
+  set_status("stopping services");
+}
+
+tick = 0;
+fun refresh() {
+  tick++;
+  cursor.SetOpacity(Math.Int(tick / 30) % 2 == 0);
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun progress(duration, p) {
+  w = Math.Int(W * p);
+  if (w < 1) w = 1;
+  fill.SetImage(fill_image.Scale(w, 2));
+  percent.SetImage(Image.Text(Math.Int(p * 100) + "%", 0.796, 0.651, 0.969, 1, FONT));
+  percent.SetPosition(X + W - 20 - percent.GetImage().GetWidth(), Y + H - 25, 3);
+}
+Plymouth.SetBootProgressFunction(progress);
+
+fun update_status(text) {
+  set_status("[ ok ] " + text);
+}
+Plymouth.SetUpdateStatusFunction(update_status);
+
+fun message(text) {
+  set_status(text);
+}
+Plymouth.SetMessageFunction(message);
+
+# Disk unlock: sudo-style prompt, one * per typed character (same look as the tty polkit dialog).
+fun password(prompt, bullets) {
+  stars = "";
+  for (i = 0; i < bullets; i++) stars += "*";
+  set_command("[sudo] " + prompt + ": " + stars, 0.804, 0.839, 0.957);
+  set_status("enter disk passphrase, then Enter");
+}
+Plymouth.SetDisplayPasswordFunction(password);
+
+fun question(prompt, entry) {
+  set_command(prompt + " " + entry, 0.804, 0.839, 0.957);
+}
+Plymouth.SetDisplayQuestionFunction(question);
+
+fun normal() {
+  set_command("systemctl start graphical.target", 0.804, 0.839, 0.957);
+}
+Plymouth.SetDisplayNormalFunction(normal);

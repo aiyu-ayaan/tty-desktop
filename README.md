@@ -25,7 +25,8 @@ Primary monitor of the current setup (GNOME 46 on X11, Linux Mint 22.3): compact
 | [`site/`](site/) | The website: kit showcase, Learn page (pretend shell and a small Vim, tested in `npm test`), Neovim tutorial, intro film made with HyperFrames (`site/film/`). |
 | [`shortcut.md`](shortcut.md) | Every keyboard shortcut on the desktop. `Super+/` shows it on screen. |
 | [`perf/`](perf/README.md) | System performance (root): zram swap, earlyoom against out-of-memory freezes, 3 s GRUB menu, optional `mitigations=off`; notes on what is already maxed and on thermal throttling. `sudo bash perf/apply.sh`. |
-| [`grub/`](grub/README.md) | GRUB 2 theme (`tty-mocha`, root): Catppuccin Mocha palette, JetBrains Mono fonts, TTY statusline bar, darkened custom wallpaper, minimalist OS icons, clean `/etc/default/grub.d/` drop-in. `sudo bash grub/apply.sh`. |
+| [`grub/`](grub/README.md) | GRUB 2 theme (`tty-mocha`, root): Catppuccin Mocha palette, JetBrains Mono fonts, TTY statusline bar, darkened custom wallpaper, minimalist OS icons, clean `/etc/default/grub.d/` drop-in, terminal-window menu and vim-style bottom statusline. `pkexec bash ~/ai/grub/apply.sh`. |
+| [`plymouth/`](plymouth/README.md) | Boot splash (`tty-mocha`, root) continuing the GRUB look: same wallpaper and statusline, shell prompt with blinking cursor, sudo-style disk-unlock prompt. `pkexec bash ~/ai/plymouth/apply.sh`. |
 | [`docs/hybrid-gpu-monitors.md`](docs/hybrid-gpu-monitors.md) | Intel + NVIDIA laptop with external monitors: `prime-select nvidia` on X11 (and the Wayland udev alternative), login screen and new apps on the primary monitor. |
 | [`docs/linuxfiles-storage.md`](docs/linuxfiles-storage.md) | Anaconda, Android SDK / AVDs and the Gradle home moved to the U_U drive behind symlinks; the fstab line that mounts it by UUID; conda channel fix. |
 | [`docs/gnome-workspaces.md`](docs/gnome-workspaces.md) | GNOME workspace shortcuts and Fedora-style tweaks applied with `gsettings`, plus undo commands. |
@@ -54,7 +55,9 @@ Primary monitor of the current setup (GNOME 46 on X11, Linux Mint 22.3): compact
     sudo bash perf/apply.sh
 
     # GRUB boot menu theme (root): Catppuccin Mocha TTY look
-    sudo bash grub/apply.sh
+    pkexec bash ~/ai/grub/apply.sh
+    # Boot splash (root): continues the GRUB look
+    pkexec bash ~/ai/plymouth/apply.sh
 
 Installers are safe to re-run. See each kit's README for options such as `--uninstall`, `--purge` and `--shortcuts`
 (clipsnip), and for restoring the previous look (`zsh/desktop/restore-old-look.sh`).
