@@ -2,6 +2,8 @@
 # Plymouth's script plugin overlays every display, centred, on one canvas as big as the largest. So the wallpaper
 # covers that whole canvas and everything else sits in one centred block sized to the smallest display: each
 # screen (portrait, laptop, 1440p) shows the same picture, nothing hangs off one display's edge.
+# Displays arrive late (firmware framebuffer first, then i915, then nvidia-drm ~3 s later), so the layout is redone
+# from the refresh loop whenever the set of displays changes.
 # Palette: subtext0 #a6adc8, text #cdd6f4, mauve #cba6f7, surface0 #313244.
 FONT = "JetBrains Mono 13";
 PROMPT_FONT = "JetBrains Mono 16";
@@ -9,52 +11,32 @@ PROMPT_FONT = "JetBrains Mono 16";
 Window.SetBackgroundTopColor(0.067, 0.067, 0.106);
 Window.SetBackgroundBottomColor(0.067, 0.067, 0.106);
 
-# Canvas size and smallest display (Window.GetWidth(i) is null past the last display).
-cw = 0; ch = 0; min_w = 100000; min_h = 100000;
-for (i = 0; Window.GetWidth(i); i++) {
-  if (Window.GetX(i) + Window.GetWidth(i) > cw) cw = Window.GetX(i) + Window.GetWidth(i);
-  if (Window.GetY(i) + Window.GetHeight(i) > ch) ch = Window.GetY(i) + Window.GetHeight(i);
-  if (Window.GetWidth(i) < min_w) min_w = Window.GetWidth(i);
-  if (Window.GetHeight(i) < min_h) min_h = Window.GetHeight(i);
-}
-cx = cw / 2;
-cy = ch / 2;
-
-# Wallpaper: scale to cover the canvas, keep its aspect, centre it (the logo sits at the image centre).
 bg_image = Image("background.png");
-scale = Math.Max(cw / bg_image.GetWidth(), ch / bg_image.GetHeight());
-bg_w = Math.Int(bg_image.GetWidth() * scale);
-bg_h = Math.Int(bg_image.GetHeight() * scale);
-bg = Sprite(bg_image.Scale(bg_w, bg_h));
-bg.SetPosition(cx - bg_w / 2, cy - bg_h / 2, -10);
-
-# Centred block under the logo: prompt line, progress line, status + percent. Kept inside the smallest display.
-line_y = cy + Math.Min(0.13 * bg_h, min_h / 2 - 140);
-bar_w = Math.Int(min_w * 0.36);
-bar_x = cx - bar_w / 2;
-bar_y = line_y + 46;
-
-track = Sprite(Image("track.png").Scale(bar_w, 2));
-track.SetPosition(bar_x, bar_y, 2);
+track_image = Image("track.png");
 fill_image = Image("fill.png");
+user_img = Image.Text("aiyu@tty-desktop:~$ ", 0.796, 0.651, 0.969, 1, PROMPT_FONT);
+cursor_img = Image.Text("█", 0.804, 0.839, 0.957, 1, PROMPT_FONT);
+
+bg = Sprite();
+track = Sprite();
 fill = Sprite();
-fill.SetPosition(bar_x, bar_y, 3);
 status = Sprite();
-status.SetPosition(bar_x, bar_y + 12, 3);
 percent = Sprite();
+user = Sprite(user_img);
+cmd = Sprite();
+cursor = Sprite(cursor_img);
+
+command_text = "systemctl start graphical.target";
+progress_value = 0;
+canvas_key = "";
+cx = 0; cy = 0; line_y = 0; bar_w = 1; bar_x = 0; bar_y = 0;
 
 fun set_status(text) {
   status.SetImage(Image.Text(text, 0.651, 0.678, 0.784, 1, FONT));
 }
-set_status("starting ubuntu");
-
-user_img = Image.Text("aiyu@tty-desktop:~$ ", 0.796, 0.651, 0.969, 1, PROMPT_FONT);
-user = Sprite(user_img);
-cmd = Sprite();
-cursor_img = Image.Text("█", 0.804, 0.839, 0.957, 1, PROMPT_FONT);
-cursor = Sprite(cursor_img);
 
 fun set_command(text) {
+  global.command_text = text;
   img = Image.Text(text, 0.804, 0.839, 0.957, 1, PROMPT_FONT);
   left = cx - (user_img.GetWidth() + img.GetWidth() + cursor_img.GetWidth()) / 2;
   user.SetPosition(left, line_y, 4);
@@ -62,27 +44,65 @@ fun set_command(text) {
   cmd.SetPosition(left + user_img.GetWidth(), line_y, 4);
   cursor.SetPosition(left + user_img.GetWidth() + img.GetWidth(), line_y, 4);
 }
-set_command("systemctl start graphical.target");
-
-if (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot") {
-  set_command("systemctl " + Plymouth.GetMode());
-  set_status("stopping services");
-}
-
-tick = 0;
-fun refresh() {
-  tick++;
-  cursor.SetOpacity(Math.Int(tick / 30) % 2 == 0);
-}
-Plymouth.SetRefreshFunction(refresh);
 
 fun progress(duration, p) {
+  global.progress_value = p;
   w = Math.Int(bar_w * p);
   if (w < 1) w = 1;
   fill.SetImage(fill_image.Scale(w, 2));
   percent.SetImage(Image.Text(Math.Int(p * 100) + "%", 0.796, 0.651, 0.969, 1, FONT));
   percent.SetPosition(bar_x + bar_w - percent.GetImage().GetWidth(), bar_y + 12, 3);
 }
+
+# Size everything from the displays present now; a no-op until a display is added, removed or resized.
+fun layout() {
+  w = 0; h = 0; min_w = 100000; min_h = 100000;
+  for (i = 0; Window.GetWidth(i); i++) {
+    if (Window.GetX(i) + Window.GetWidth(i) > w) w = Window.GetX(i) + Window.GetWidth(i);
+    if (Window.GetY(i) + Window.GetHeight(i) > h) h = Window.GetY(i) + Window.GetHeight(i);
+    if (Window.GetWidth(i) < min_w) min_w = Window.GetWidth(i);
+    if (Window.GetHeight(i) < min_h) min_h = Window.GetHeight(i);
+  }
+  key = i + ":" + w + "x" + h + "/" + min_w + "x" + min_h;
+  if (i > 0 && key != canvas_key) {
+    global.canvas_key = key;
+    global.cx = w / 2;
+    global.cy = h / 2;
+    # Wallpaper: cover the canvas, keep its aspect, centre it (the logo sits at the image centre).
+    scale = Math.Max(w / bg_image.GetWidth(), h / bg_image.GetHeight());
+    bw = Math.Int(bg_image.GetWidth() * scale);
+    bh = Math.Int(bg_image.GetHeight() * scale);
+    bg.SetImage(bg_image.Scale(bw, bh));
+    bg.SetPosition(cx - bw / 2, cy - bh / 2, -10);
+    # Centred block under the logo, kept inside the smallest display.
+    global.line_y = cy + Math.Min(0.13 * bh, min_h / 2 - 140);
+    global.bar_w = Math.Int(min_w * 0.36);
+    global.bar_x = cx - bar_w / 2;
+    global.bar_y = line_y + 46;
+    track.SetImage(track_image.Scale(bar_w, 2));
+    track.SetPosition(bar_x, bar_y, 2);
+    fill.SetPosition(bar_x, bar_y, 3);
+    status.SetPosition(bar_x, bar_y + 12, 3);
+    set_command(command_text);
+    progress(0, progress_value);
+  }
+}
+
+if (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot") {
+  command_text = "systemctl " + Plymouth.GetMode();
+  set_status("stopping services");
+} else {
+  set_status("starting ubuntu");
+}
+layout();
+
+tick = 0;
+fun refresh() {
+  global.tick++;
+  cursor.SetOpacity(Math.Int(tick / 30) % 2 == 0);
+  layout();
+}
+Plymouth.SetRefreshFunction(refresh);
 Plymouth.SetBootProgressFunction(progress);
 
 fun update_status(text) {
