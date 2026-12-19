@@ -45,6 +45,11 @@
       <default><![CDATA[['<Super><Shift>s', '<Shift>Print']]]></default>
       <summary>Freeze the screen and snip an area to the clipboard and ~/Pictures/Screenshots</summary>
     </key>
+    <key name="banner-position" type="s">
+      <choices><choice value="left"/><choice value="center"/><choice value="right"/></choices>
+      <default>'right'</default>
+      <summary>Where notification banners appear along the top: left, center or right</summary>
+    </key>
     <key name="monitor-command" type="s">
       <default>'gnome-terminal --title=btop -- btop'</default>
       <summary>Command run when the cpu/mem/net segment is clicked</summary>

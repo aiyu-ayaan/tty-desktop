@@ -5,6 +5,7 @@ import {Statusline} from './statusline.js';
 import {Keys} from './keys.js';
 import {Overview} from './overview.js';
 import {Snip} from './snip.js';
+import {Banners} from './banners.js';
 import {patchPolkit} from './polkit.js';
 
 export default class Tty extends Extension {
@@ -16,14 +17,16 @@ export default class Tty extends Extension {
         this._keys = new Keys(this._settings, this.path);
         this._overview = new Overview();
         this._snip = new Snip(this._settings);
+        this._banners = new Banners(this._settings);
     }
 
     disable() {
+        this._banners.destroy();
         this._snip.destroy();
         this._overview.destroy();
         this._keys.destroy();
         this._statusline.destroy();
         this._injections.clear();
-        this._snip = this._overview = this._keys = this._statusline = this._injections = this._settings = null;
+        this._banners = this._snip = this._overview = this._keys = this._statusline = this._injections = this._settings = null;
     }
 }
