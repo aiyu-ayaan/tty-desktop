@@ -130,7 +130,6 @@ install -m644 "$here/gtk3.css" ~/.config/gtk-3.0/gtk.css
 # GNOME Shell extensions (need internet once; the shell must be restarted to load them: Alt+F2, r, Enter on X11)
 #   3193 Blur my Shell: blurred overview and terminal background (top bar and popups stay solid)
 #   3843 Just Perfection: compact top bar, fewer icons
-#   4105 Notification Banner Position: move banners (top bar OSD position)
 ext_dir=~/.local/share/gnome-shell/extensions
 install_ext() { # pk uuid
   [ -d "$ext_dir/$2" ] && return 0
@@ -152,13 +151,14 @@ ext_set() { # uuid schema key value  (extension schemas are not on the default s
 }
 if command -v gnome-extensions >/dev/null; then
   gs org.gnome.shell disable-user-extensions false
-  blur=blur-my-shell@aunetx; jp=just-perfection-desktop@just-perfection; nbpos='notification-position@drugo.dev'
+  blur=blur-my-shell@aunetx; jp=just-perfection-desktop@just-perfection
   lamp=compiz-alike-magic-lamp-effect@hermes83.github.com; dock=dash-to-dock@micxgx.gmail.com
-  install_ext 3193 $blur; install_ext 3843 $jp; install_ext 4105 $nbpos
+  install_ext 3193 $blur; install_ext 3843 $jp
   install_ext 3740 $lamp; install_ext 307 $dock   # genie minimise animation + the dock (kept by choice)
   # Replaced by the tty statusline (2026-12-09). Disabled, not uninstalled: Vitals and Media Controls
-  # (tty draws cpu/mem/net and the track as text) and material-you (tty theme).
-  for e in Vitals@CoreCoding.com mediacontrols@cliffniff.github.com material-you@aiyu.local; do
+  # (tty draws cpu/mem/net and the track as text) and material-you (tty theme). notification-position (2026-12-19):
+  # no GNOME 51 release, tty places banners itself (banner-position key).
+  for e in Vitals@CoreCoding.com mediacontrols@cliffniff.github.com material-you@aiyu.local notification-position@drugo.dev; do
     gnome-extensions disable "$e" 2>/dev/null || true
   done
   # Local extensions (in this repo), copied fresh each run:
@@ -171,11 +171,12 @@ if command -v gnome-extensions >/dev/null; then
   #   thermal-status: CPU/GPU temperature, both fans and the power profile in the top bar (ASUS TUF hwmon)
   #   session-bridge: D-Bus helpers for ~/.local/bin scripts (show desktop, workspace switch, paste) on X11 and Wayland
   #   windows-snap-nav: Super+Arrows snap / maximise / minimise across monitors, Super+Shift+Left/Right move monitor
+  #   tty-lock: lock screen in the tty look (separate so the statusline never shows while locked)
   iso=workspace-isolation@aiyu.local; audio=audio-output-switcher@aiyu.local; bright=display-brightness@aiyu.local
-  primary=open-on-primary@aiyu.local; tty=tty@aiyu.local
+  primary=open-on-primary@aiyu.local; tty=tty@aiyu.local; lock=tty-lock@aiyu.local
   thermal=thermal-status@aiyu.local; bridge=session-bridge@aiyu.local; snap=windows-snap-nav@aiyu.local
   mkdir -p "$ext_dir"
-  for e in $iso $audio $bright $primary $tty $thermal $bridge $snap; do
+  for e in $iso $audio $bright $primary $tty $lock $thermal $bridge $snap; do
     rm -rf "${ext_dir:?}/${e:?}" && cp -r "$here/extensions/$e" "$ext_dir/"
     [ -d "$ext_dir/$e/schemas" ] && glib-compile-schemas "$ext_dir/$e/schemas"
   done
@@ -183,7 +184,7 @@ if command -v gnome-extensions >/dev/null; then
   # display-brightness replaces the upstream ddcutil extension; keep only one on the top bar
   old_bright=display-brightness-ddcutil@themightydeity.github.com
   gnome-extensions disable $old_bright 2>/dev/null || true
-  for e in $blur $jp $nbpos $lamp $dock $iso $audio $bright $primary $thermal $bridge $snap $tty; do [ -d "$ext_dir/$e" ] && enable_ext $e; done
+  for e in $blur $jp $lamp $dock $iso $audio $bright $primary $thermal $bridge $snap $tty $lock; do [ -d "$ext_dir/$e" ] && enable_ext $e; done
 
   if [ -d "$ext_dir/$jp" ]; then
     j() { ext_set $jp org.gnome.shell.extensions.just-perfection "$@"; }
@@ -203,10 +204,6 @@ if command -v gnome-extensions >/dev/null; then
     b .applications blur true;     b .applications enable-all false
     b .applications whitelist "['Gnome-terminal']"
     b .applications sigma 25;      b .applications opacity 215
-  fi
-  if [ -d "$ext_dir/$nbpos" ]; then
-    n() { ext_set $nbpos org.gnome.shell.extensions.notification-position "$@"; }
-    n position 1
   fi
 fi
 

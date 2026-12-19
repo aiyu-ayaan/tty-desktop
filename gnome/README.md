@@ -22,7 +22,8 @@ Deeper detail: [`../docs/gnome-workspaces.md`](../docs/gnome-workspaces.md).
 | Files | `Super+E` opens Files; Nautilus uses location entry, always thumbnails/counts, Mocha sidebar (`gtk4.css`) | `media-keys home`, `org.gnome.nautilus.preferences` |
 | Qt apps | `adwaita-dark` + qt5ct Mocha palette (`catppuccin/qt/qt5ct.conf`), needs `sudo apt install qt5ct adwaita-qt` | `~/.config/environment.d/10-qt-mocha.conf` |
 | Chrome | dark WebUI + GTK4 (`~/.config/chrome-flags.conf`, relaunch to apply) | `gnome/apply.sh` |
-| Notifications / OSD | banners on, lock-screen banners off; banner position via extension | `org.gnome.desktop.notifications`, `notification-position@drugo.dev` |
+| Notifications / OSD | banners on, lock-screen banners off; banners top-right in tty style (`left`, `center` or `right` via the tty `banner-position` key) | `org.gnome.desktop.notifications`, `extensions/tty@aiyu.local` |
+| Lock screen | big JetBrains Mono clock, date as `date` output (`sat 19 dec 2026  ·  user@host`), `$ press any key` hint, square Mocha password field | `extensions/tty-lock@aiyu.local` (kept apart from tty so window titles and media never show while locked) |
 | Statusline | Top bar as a terminal statusline: workspace tabs `1:code 2:chrome 3`, focused window title, playing track, `cpu mem ↓↑` (click: btop), clock `wed 09 dec  12:38` at the far right | `extensions/tty@aiyu.local` (replaces Vitals and Media Controls) |
 | Keyboard layer | `Super+H/L` focus left / right, `Super+J/K` next / previous window, `Super+T` tile into columns, `Super+Shift+H/L` swap with the left / right window, `Super+Q` close, `Super+F` maximise, `Super+Return` terminal, `Super+/` shortcut sheet. Full list: [`../shortcut.md`](../shortcut.md) | `tty@aiyu.local`, `wm.keybindings`, custom keybindings |
 | tty look | Terminal-style shell: Catppuccin Mocha (same palette as GTK, terminal, rofi, btop), JetBrains Mono everywhere, square corners, 1px borders, no glass or shadows; sudo-style polkit password prompt | `extensions/tty@aiyu.local` (see below) |
@@ -52,7 +53,8 @@ Tweak the `@define-color` values at the top. Undo: `rm ~/.config/gtk-3.0/gtk.css
 - **Blur my Shell** (#3193): blurred overview and blurred background for GNOME Terminal (application whitelist
   `Gnome-terminal`, opacity 215/255). Top bar and popup blur are off: the tty look is solid.
 - **Vitals** and **Media Controls**: replaced by the tty statusline and disabled by `apply.sh` (not uninstalled).
-- **Notification Banner Position** (#4105): banner OSD position (`position 1`).
+- **Notification Banner Position** (#4105): dropped on 2026-12-19 (no GNOME 51 release); `apply.sh` disables it. tty
+  places banners instead: `gsettings --schemadir ~/.local/share/gnome-shell/extensions/tty@aiyu.local/schemas set org.gnome.shell.extensions.tty-aiyu banner-position center`.
 - **Rofi launcher**: Catppuccin Mocha theme from `../catppuccin/rofi/` (`~/.config/rofi/`), bound to
   `Super+Space` when `rofi` is installed (`sudo apt install rofi`). Ulauncher remains removed.
 - Undo: `gnome-extensions disable blur-my-shell@aunetx just-perfection-desktop@just-perfection`
