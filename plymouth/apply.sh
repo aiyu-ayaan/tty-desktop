@@ -25,7 +25,7 @@ grub="$here/../grub/theme/tty-mocha"
 
 mkdir -p "$dst"
 cp "$here"/tty-mocha/* "$dst/"
-cp "$grub/background.png" "$grub/bottombar.png" "$grub/topbar_badge.png" "$dst/"
+cp "$grub/background.png" "$dst/"
 chmod -R a+rX "$dst"
 
 # JetBrains Mono from the invoking user's ~/.fonts, so plymouth (and the initramfs) can render it.

@@ -1,64 +1,71 @@
-# tty-mocha Plymouth splash: continues the GRUB screen (same wallpaper and bottom statusline).
-# Palette: crust #11111b, subtext0 #a6adc8, text #cdd6f4, mauve #cba6f7, green #a6e3a1, red #f38ba8.
+# tty-mocha Plymouth splash: continues the GRUB look (same wallpaper, prompt line, mauve progress).
+# Plymouth's script plugin overlays every display, centred, on one canvas as big as the largest. So the wallpaper
+# covers that whole canvas and everything else sits in one centred block sized to the smallest display: each
+# screen (portrait, laptop, 1440p) shows the same picture, nothing hangs off one display's edge.
+# Palette: subtext0 #a6adc8, text #cdd6f4, mauve #cba6f7, surface0 #313244.
 FONT = "JetBrains Mono 13";
-BOLD = "JetBrains Mono Bold 13";
 PROMPT_FONT = "JetBrains Mono 16";
 
 Window.SetBackgroundTopColor(0.067, 0.067, 0.106);
 Window.SetBackgroundBottomColor(0.067, 0.067, 0.106);
-W = Window.GetWidth();
-H = Window.GetHeight();
-X = Window.GetX();
-Y = Window.GetY();
 
-bg = Sprite(Image("background.png").Scale(W, H));
-bg.SetPosition(X, Y, -10);
+# Canvas size and smallest display (Window.GetWidth(i) is null past the last display).
+cw = 0; ch = 0; min_w = 100000; min_h = 100000;
+for (i = 0; Window.GetWidth(i); i++) {
+  if (Window.GetX(i) + Window.GetWidth(i) > cw) cw = Window.GetX(i) + Window.GetWidth(i);
+  if (Window.GetY(i) + Window.GetHeight(i) > ch) ch = Window.GetY(i) + Window.GetHeight(i);
+  if (Window.GetWidth(i) < min_w) min_w = Window.GetWidth(i);
+  if (Window.GetHeight(i) < min_h) min_h = Window.GetHeight(i);
+}
+cx = cw / 2;
+cy = ch / 2;
 
-# Bottom statusline: bar, BOOT badge, status text, percent, 2px progress line on its top edge.
-bar = Sprite(Image("bottombar.png").Scale(W, 32));
-bar.SetPosition(X, Y + H - 32, 1);
-badge = Sprite(Image("topbar_badge.png"));
-badge.SetPosition(X, Y + H - 31, 2);
-badge_text = Image.Text("BOOT", 0.067, 0.067, 0.106, 1, BOLD);
-badge_label = Sprite(badge_text);
-badge_label.SetPosition(X + (112 - badge_text.GetWidth()) / 2, Y + H - 16 - badge_text.GetHeight() / 2, 3);
+# Wallpaper: scale to cover the canvas, keep its aspect, centre it (the logo sits at the image centre).
+bg_image = Image("background.png");
+scale = Math.Max(cw / bg_image.GetWidth(), ch / bg_image.GetHeight());
+bg_w = Math.Int(bg_image.GetWidth() * scale);
+bg_h = Math.Int(bg_image.GetHeight() * scale);
+bg = Sprite(bg_image.Scale(bg_w, bg_h));
+bg.SetPosition(cx - bg_w / 2, cy - bg_h / 2, -10);
 
-track = Sprite(Image("track.png").Scale(W, 2));
-track.SetPosition(X, Y + H - 34, 2);
+# Centred block under the logo: prompt line, progress line, status + percent. Kept inside the smallest display.
+line_y = cy + Math.Min(0.13 * bg_h, min_h / 2 - 140);
+bar_w = Math.Int(min_w * 0.36);
+bar_x = cx - bar_w / 2;
+bar_y = line_y + 46;
+
+track = Sprite(Image("track.png").Scale(bar_w, 2));
+track.SetPosition(bar_x, bar_y, 2);
 fill_image = Image("fill.png");
 fill = Sprite();
-fill.SetPosition(X, Y + H - 34, 3);
-
+fill.SetPosition(bar_x, bar_y, 3);
 status = Sprite();
-status.SetPosition(X + 128, Y + H - 25, 3);
+status.SetPosition(bar_x, bar_y + 12, 3);
 percent = Sprite();
 
 fun set_status(text) {
-  img = Image.Text(text, 0.651, 0.678, 0.784, 1, FONT);
-  status.SetImage(img);
+  status.SetImage(Image.Text(text, 0.651, 0.678, 0.784, 1, FONT));
 }
 set_status("starting ubuntu");
 
-# Shell prompt line under the wallpaper logo with a blinking block cursor.
 user_img = Image.Text("aiyu@tty-desktop:~$ ", 0.796, 0.651, 0.969, 1, PROMPT_FONT);
-cmd = Sprite();
 user = Sprite(user_img);
+cmd = Sprite();
 cursor_img = Image.Text("█", 0.804, 0.839, 0.957, 1, PROMPT_FONT);
 cursor = Sprite(cursor_img);
-line_y = Y + H * 0.70;
 
-fun set_command(text, r, g, b) {
-  img = Image.Text(text, r, g, b, 1, PROMPT_FONT);
-  left = X + (W - user_img.GetWidth() - img.GetWidth() - cursor_img.GetWidth()) / 2;
+fun set_command(text) {
+  img = Image.Text(text, 0.804, 0.839, 0.957, 1, PROMPT_FONT);
+  left = cx - (user_img.GetWidth() + img.GetWidth() + cursor_img.GetWidth()) / 2;
   user.SetPosition(left, line_y, 4);
   cmd.SetImage(img);
   cmd.SetPosition(left + user_img.GetWidth(), line_y, 4);
   cursor.SetPosition(left + user_img.GetWidth() + img.GetWidth(), line_y, 4);
 }
-set_command("systemctl start graphical.target", 0.804, 0.839, 0.957);
+set_command("systemctl start graphical.target");
 
 if (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot") {
-  set_command("systemctl " + Plymouth.GetMode(), 0.804, 0.839, 0.957);
+  set_command("systemctl " + Plymouth.GetMode());
   set_status("stopping services");
 }
 
@@ -70,11 +77,11 @@ fun refresh() {
 Plymouth.SetRefreshFunction(refresh);
 
 fun progress(duration, p) {
-  w = Math.Int(W * p);
+  w = Math.Int(bar_w * p);
   if (w < 1) w = 1;
   fill.SetImage(fill_image.Scale(w, 2));
   percent.SetImage(Image.Text(Math.Int(p * 100) + "%", 0.796, 0.651, 0.969, 1, FONT));
-  percent.SetPosition(X + W - 20 - percent.GetImage().GetWidth(), Y + H - 25, 3);
+  percent.SetPosition(bar_x + bar_w - percent.GetImage().GetWidth(), bar_y + 12, 3);
 }
 Plymouth.SetBootProgressFunction(progress);
 
@@ -92,17 +99,17 @@ Plymouth.SetMessageFunction(message);
 fun password(prompt, bullets) {
   stars = "";
   for (i = 0; i < bullets; i++) stars += "*";
-  set_command("[sudo] " + prompt + ": " + stars, 0.804, 0.839, 0.957);
+  set_command("[sudo] " + prompt + ": " + stars);
   set_status("enter disk passphrase, then Enter");
 }
 Plymouth.SetDisplayPasswordFunction(password);
 
 fun question(prompt, entry) {
-  set_command(prompt + " " + entry, 0.804, 0.839, 0.957);
+  set_command(prompt + " " + entry);
 }
 Plymouth.SetDisplayQuestionFunction(question);
 
 fun normal() {
-  set_command("systemctl start graphical.target", 0.804, 0.839, 0.957);
+  set_command("systemctl start graphical.target");
 }
 Plymouth.SetDisplayNormalFunction(normal);
