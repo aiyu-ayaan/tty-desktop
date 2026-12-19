@@ -41,3 +41,10 @@ export function parseShortcuts(md) {
     }
     return sections.filter(s => s.rows.length);
 }
+
+// Split a work area into n side-by-side columns; the last one takes the rounding remainder
+export function columns(area, n) {
+    const w = Math.floor(area.width / n);
+    return Array.from({length: n}, (_, i) => ({x: area.x + i * w, y: area.y,
+        width: i === n - 1 ? area.width - i * w : w, height: area.height}));
+}

@@ -29,6 +29,18 @@
       <default><![CDATA[['<Super><Shift>Return']]]></default>
       <summary>Show or hide the drop-down scratchpad terminal</summary>
     </key>
+    <key name="tile-columns" type="as">
+      <default><![CDATA[['<Super>t']]]></default>
+      <summary>Tile the focused monitor's windows into equal columns</summary>
+    </key>
+    <key name="swap-left" type="as">
+      <default><![CDATA[['<Super><Shift>h']]]></default>
+      <summary>Swap the focused window with its left neighbour</summary>
+    </key>
+    <key name="swap-right" type="as">
+      <default><![CDATA[['<Super><Shift>l']]]></default>
+      <summary>Swap the focused window with its right neighbour</summary>
+    </key>
     <key name="snip-area" type="as">
       <default><![CDATA[['<Super><Shift>s', '<Shift>Print']]]></default>
       <summary>Freeze the screen and snip an area to the clipboard and ~/Pictures/Screenshots</summary>

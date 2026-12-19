@@ -1,7 +1,7 @@
 // node gnome/extensions/tty@aiyu.local/test.mjs
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {formatRate, parseShortcuts, pickDirectional, shortAppName} from './util.js';
+import {columns, formatRate, parseShortcuts, pickDirectional, shortAppName} from './util.js';
 
 assert.equal(shortAppName('Google Chrome'), 'chrome');
 assert.equal(shortAppName('Visual Studio Code'), 'code');
@@ -15,6 +15,11 @@ const left = {x: 100, y: 500}, right = {x: 900, y: 520}, farRightAbove = {x: 700
 assert.equal(pickDirectional(cur, [left, right, farRightAbove], 1), right);
 assert.equal(pickDirectional(cur, [left, right], -1), left);
 assert.equal(pickDirectional(cur, [left], 1), null);
+
+const cols = columns({x: 1920, y: 32, width: 1001, height: 1048}, 3);
+assert.deepEqual(cols.map(c => [c.x, c.width]), [[1920, 333], [2253, 333], [2586, 335]]);
+assert.ok(cols.every(c => c.y === 32 && c.height === 1048));
+assert.deepEqual(columns({x: 0, y: 0, width: 800, height: 600}, 1), [{x: 0, y: 0, width: 800, height: 600}]);
 
 const md = readFileSync(new URL('../../../shortcut.md', import.meta.url), 'utf8');
 const sections = parseShortcuts(md);

@@ -28,6 +28,8 @@ The Note column marks bindings added with the tty rework (2026-12-09) as *new*, 
 | `Super+H` / `Super+L` | Focus window to the left / right | new |
 | `Super+J` / `Super+K` | Focus next / previous window on this workspace | new |
 | `Super+G` | Window hints: type a window's letter to focus it, Esc cancels | new |
+| `Super+T` | Tile this monitor's windows into equal columns (left-to-right order kept) | new |
+| `Super+Shift+H` / `Super+Shift+L` | Swap the focused window with the one to its left / right | new |
 | `Super+Left` / `Super+Right` | Snap left / right, then to the next monitor |  |
 | `Super+Up` | Maximise |  |
 | `Super+Down` | Restore, then minimise |  |
