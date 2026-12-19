@@ -54,10 +54,8 @@ Primary monitor of the current setup (GNOME 46 on X11, Linux Mint 22.3): compact
     # System performance (root): zram, earlyoom, faster boot menu
     sudo bash perf/apply.sh
 
-    # GRUB boot menu theme (root): Catppuccin Mocha TTY look
-    pkexec bash ~/ai/grub/apply.sh
-    # Boot splash (root): continues the GRUB look
-    pkexec bash ~/ai/plymouth/apply.sh
+    # Root part of the look in one prompt: GRUB theme, Plymouth splash, login screen (--undo removes all three)
+    pkexec bash ~/ai/setup-root.sh
 
 Installers are safe to re-run. See each kit's README for options such as `--uninstall`, `--purge` and `--shortcuts`
 (clipsnip), and for restoring the previous look (`zsh/desktop/restore-old-look.sh`).
