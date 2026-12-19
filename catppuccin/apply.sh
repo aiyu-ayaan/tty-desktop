@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Catppuccin Mocha for btop, bat, VS Code, delta, lazygit, yazi, eza, rofi, Qt, Chrome
+# Catppuccin Mocha for btop, bat, VS Code, delta, lazygit, yazi, fastfetch, eza, rofi, Qt, Chrome
 # (fzf and the terminal/zsh prompt are in the zsh kit).
 # No root needed. Safe to re-run. Undo: see README.md.
 set -euo pipefail
@@ -41,6 +41,12 @@ fi
 if [ -f "$here/yazi/theme.toml" ]; then
   mkdir -p ~/.config/yazi
   install -m644 "$here/yazi/theme.toml" ~/.config/yazi/theme.toml
+fi
+
+# fastfetch: Mocha greeting the zsh kit prints in new terminals (sudo apt install fastfetch)
+if [ -f "$here/fastfetch/config.jsonc" ]; then
+  mkdir -p ~/.config/fastfetch
+  install -m644 "$here/fastfetch/config.jsonc" ~/.config/fastfetch/config.jsonc
 fi
 
 # rofi launcher theme

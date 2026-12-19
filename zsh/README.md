@@ -44,6 +44,11 @@ zsh has no `npm` because nvm was only loaded from `~/.bashrc`. Switch versions w
 `config/zshrc` defines `TRAPWINCH` to clear and redraw the prompt when the terminal is resized or maximised, because
 the multi-line Powerlevel10k prompt otherwise leaves ghost copies. Remove that function if you don't want it.
 
+## Greeting
+New interactive terminals print a Catppuccin Mocha `fastfetch` summary (config from `../catppuccin/fastfetch/`, needs
+`sudo apt install fastfetch`). It is skipped over SSH, in tmux, in nested shells, Neovim and VS Code terminals, and
+costs under 10 ms. Turn it off with `export ZSH_KIT_NO_GREETING=1` in `config/local.zsh`.
+
 ## Prompt colours
 `config/p10k.zsh` ends with a "Programmer palette (Catppuccin Mocha)" override block: pastel segments with dark
 text, dark segments for Node/Python/Go/Rust/Java versions (shown only inside such projects), exec time, clock.

@@ -7,6 +7,13 @@ if [[ "${LC_ALL:-${LC_CTYPE:-$LANG}}" != *[Uu][Tt][Ff]-#8* ]]; then
   unset _l
 fi
 
+# Greeting: Mocha fastfetch in new interactive terminals. Runs before the instant prompt, where output is allowed.
+# Skipped over SSH, in tmux, nested shells, Neovim and VS Code terminals; set ZSH_KIT_NO_GREETING=1 to turn it off.
+if [[ -o interactive && -z $ZSH_KIT_NO_GREETING$SSH_CONNECTION$TMUX$NVIM && $TERM_PROGRAM != vscode \
+      && ${SHLVL:-1} -le 1 ]] && (( $+commands[fastfetch] )); then
+  fastfetch
+fi
+
 # Instant prompt must stay near the top.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"

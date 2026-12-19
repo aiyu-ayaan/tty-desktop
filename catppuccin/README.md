@@ -14,6 +14,7 @@ Palette: base `#1e1e2e`, surface `#313244`, text `#cdd6f4`, mauve `#cba6f7`, pin
 | delta | Mocha diff colours, line numbers, `syntax-theme Catppuccin Mocha` | `delta/` → `~/.config/git/catppuccin-delta.gitconfig` (git `include.path`) |
 | lazygit | Mocha borders/selection | `lazygit/` → `~/.config/lazygit/config.yml` (kept if you already have one) |
 | yazi | Mocha manager/status/filetype theme | `yazi/` → `~/.config/yazi/theme.toml` |
+| fastfetch | Mocha greeting (small logo, user@host, os, kernel, GNOME, uptime, cpu, mem, disk, palette), printed by the zsh kit in new terminals; `sudo apt install fastfetch` | `fastfetch/` → `~/.config/fastfetch/config.jsonc` |
 | eza | Mocha `EZA_COLORS` + `LS_COLORS` | `zsh/config/zshrc` |
 | rofi | Mocha drun/run/window theme, `Super+Space` (bound by `gnome/apply.sh` if rofi exists) | `rofi/` → `~/.config/rofi/` |
 | Qt | qt5ct Mocha palette + Adwaita-dark (needs `sudo apt install qt5ct adwaita-qt`) | `qt/` → `~/.config/qt5ct/qt5ct.conf`, env in `~/.config/environment.d/10-qt-mocha.conf` (set by `gnome/apply.sh`) |
