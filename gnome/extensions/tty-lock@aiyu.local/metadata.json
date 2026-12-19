@@ -1,0 +1,7 @@
+{
+  "uuid": "tty-lock@aiyu.local",
+  "name": "tty lock",
+  "description": "Lock screen in the tty look: big monospace clock, date as `date` output, shell-style hint and a square Mocha password prompt. Separate from tty so the statusline (window titles, media) never shows on the lock screen.",
+  "shell-version": ["48", "49", "50", "51"],
+  "session-modes": ["user", "unlock-dialog"]
+}

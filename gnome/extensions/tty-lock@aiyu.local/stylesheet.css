@@ -1,0 +1,27 @@
+/* tty lock screen, Catppuccin Mocha. Every rule is scoped to the unlock dialog. */
+.unlock-dialog.unlock-dialog { font-family: "JetBrains Mono", monospace; }
+
+.unlock-dialog-clock .unlock-dialog-clock-time.unlock-dialog-clock-time {
+  font-family: "JetBrains Mono", monospace; font-size: 72pt; font-weight: 800; color: #cdd6f4; }
+.unlock-dialog-clock .unlock-dialog-clock-date.unlock-dialog-clock-date {
+  font-family: "JetBrains Mono", monospace; font-size: 14pt; font-weight: 500; color: #cba6f7; }
+.unlock-dialog-clock .unlock-dialog-clock-hint.unlock-dialog-clock-hint {
+  font-family: "JetBrains Mono", monospace; font-size: 11pt; color: #6c7086; }
+
+.unlock-dialog .login-dialog-prompt-entry.login-dialog-prompt-entry {
+  font-family: "JetBrains Mono", monospace; background-color: #11111b; color: #cdd6f4;
+  border: 1px solid #45475a; border-radius: 2px; caret-color: #cba6f7;
+  selection-background-color: #cba6f7; selected-color: #11111b; }
+.unlock-dialog .login-dialog-prompt-entry.login-dialog-prompt-entry:focus { border-color: #cba6f7; }
+.unlock-dialog .user-widget .user-widget-label.user-widget-label { font-family: "JetBrains Mono", monospace; color: #cdd6f4; }
+.unlock-dialog .user-icon.user-icon { border-radius: 2px; }
+
+.unlock-dialog .login-dialog-button.login-dialog-button,
+.unlock-dialog .login-dialog-button.cancel-button,
+.unlock-dialog .login-dialog-button.switch-user-button { border-radius: 2px; background-color: #1e1e2e; color: #cdd6f4; }
+.unlock-dialog .login-dialog-button.login-dialog-button:hover { background-color: #313244; }
+.unlock-dialog .login-dialog-button.next-button { background-color: #cba6f7; color: #11111b; }
+
+.unlock-dialog-notifications-container .unlock-dialog-notification-source.unlock-dialog-notification-source,
+.unlock-dialog-notifications-container .message.message {
+  background-color: rgba(17, 17, 27, 0.85); border: 1px solid #313244; border-left: 3px solid #cba6f7; border-radius: 2px; }
