@@ -45,7 +45,7 @@ zsh has no `npm` because nvm was only loaded from `~/.bashrc`. Switch versions w
 the multi-line Powerlevel10k prompt otherwise leaves ghost copies. Remove that function if you don't want it.
 
 ## Greeting
-New interactive terminals print a Catppuccin Mocha `fastfetch` summary (config from `../catppuccin/fastfetch/`, needs
+The first terminal after each boot prints a Catppuccin Mocha `fastfetch` summary (config from `../catppuccin/fastfetch/`, needs
 `sudo apt install fastfetch`). It is skipped over SSH, in tmux, in nested shells, Neovim and VS Code terminals, and
 costs under 10 ms. Turn it off with `export ZSH_KIT_NO_GREETING=1` in `config/local.zsh`.
 

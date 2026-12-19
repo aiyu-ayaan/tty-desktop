@@ -7,11 +7,17 @@ if [[ "${LC_ALL:-${LC_CTYPE:-$LANG}}" != *[Uu][Tt][Ff]-#8* ]]; then
   unset _l
 fi
 
-# Greeting: Mocha fastfetch in new interactive terminals. Runs before the instant prompt, where output is allowed.
-# Skipped over SSH, in tmux, nested shells, Neovim and VS Code terminals; set ZSH_KIT_NO_GREETING=1 to turn it off.
+# Greeting: Mocha fastfetch in the first terminal after each boot (the boot id is kept in ~/.cache/zsh-kit-greeted).
+# Runs before the instant prompt, where output is allowed. Skipped over SSH, in tmux, nested shells, Neovim and
+# VS Code terminals; set ZSH_KIT_NO_GREETING=1 to turn it off.
 if [[ -o interactive && -z $ZSH_KIT_NO_GREETING$SSH_CONNECTION$TMUX$NVIM && $TERM_PROGRAM != vscode \
-      && ${SHLVL:-1} -le 1 ]] && (( $+commands[fastfetch] )); then
-  fastfetch
+      && ${SHLVL:-1} -le 1 && -r /proc/sys/kernel/random/boot_id ]] && (( $+commands[fastfetch] )); then
+  _boot=$(</proc/sys/kernel/random/boot_id) _stamp=${XDG_CACHE_HOME:-$HOME/.cache}/zsh-kit-greeted
+  if [[ ! -r $_stamp || $(<$_stamp) != $_boot ]]; then
+    fastfetch
+    print -r -- $_boot >| $_stamp
+  fi
+  unset _boot _stamp
 fi
 
 # Instant prompt must stay near the top.
