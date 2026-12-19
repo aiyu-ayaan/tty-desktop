@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Install the tty-mocha Catppuccin Mocha GRUB 2 theme (root). Safe to re-run. See grub/README.md.
-#   sudo bash grub/apply.sh                          install theme + 1920x1080,auto gfxmode
-#   sudo bash grub/apply.sh --gfxmode 2560x1440,auto override GRUB resolution
-#   sudo bash grub/apply.sh --timeout 5              also override menu timeout (seconds)
-#   sudo bash grub/apply.sh --undo                   remove theme and drop-in config
+#   pkexec bash ~/ai/grub/apply.sh                          install theme + 1920x1080,auto gfxmode
+#   pkexec bash ~/ai/grub/apply.sh --gfxmode 2560x1440,auto override GRUB resolution
+#   pkexec bash ~/ai/grub/apply.sh --timeout 5              also override menu timeout (seconds)
+#   pkexec bash ~/ai/grub/apply.sh --undo                   remove theme and drop-in config
 set -euo pipefail
 
 if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
@@ -11,7 +11,7 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   exit 0
 fi
 
-[ "$(id -u)" = 0 ] || { echo "run with sudo: sudo bash grub/apply.sh" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "run as root: pkexec bash ~/ai/grub/apply.sh" >&2; exit 1; }
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 THEME_NAME="tty-mocha"
@@ -78,7 +78,7 @@ chmod -R a+rX "$THEME_DST"
 
 {
   echo "# Managed by grub/apply.sh (tty-mocha Catppuccin Mocha GRUB theme)."
-  echo "# Revert with: sudo bash grub/apply.sh --undo"
+  echo "# Revert with: pkexec bash ~/ai/grub/apply.sh --undo"
   echo "GRUB_THEME=\"$THEME_DST/theme.txt\""
   echo "GRUB_GFXMODE=\"$GFXMODE\""
   echo "GRUB_GFXPAYLOAD_LINUX=\"keep\""

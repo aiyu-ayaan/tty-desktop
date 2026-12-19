@@ -178,6 +178,14 @@ def build_ui_chrome() -> None:
     badge = Image.new("RGBA", (112, 31), (*MAUVE, 255))
     badge.save(THEME_DIR / "topbar_badge.png", format="PNG")
 
+    # Bottom statusline bar: mirror of the top bar (1px #313244 rule on top)
+    bottombar = Image.new("RGBA", (1920, 32), (*CRUST, 246))
+    ImageDraw.Draw(bottombar).line([(0, 0), (1919, 0)], fill=(*SURFACE0, 255), width=1)
+    bottombar.save(THEME_DIR / "bottombar.png", format="PNG")
+
+    # Menu window title strip (solid, so GRUB can stretch it to any width)
+    Image.new("RGBA", (4, 4), (*SURFACE0, 250)).save(THEME_DIR / "title.png", format="PNG")
+
 
 def _new_icon_canvas() -> tuple[Image.Image, ImageDraw.ImageDraw]:
     """Create a 4x supersampled (96x96) icon canvas for crisp 24x24 anti-aliasing."""
@@ -308,7 +316,6 @@ def render_preview(out: Path) -> None:
     f_med_16 = ImageFont.truetype(str(font_dir / "JetBrainsMono-Medium.ttf"), 16)
     f_bold_14 = ImageFont.truetype(str(font_dir / "JetBrainsMono-Bold.ttf"), 14)
     f_reg_14 = ImageFont.truetype(str(font_dir / "JetBrainsMono-Regular.ttf"), 14)
-    f_reg_13 = ImageFont.truetype(str(font_dir / "JetBrainsMono-Regular.ttf"), 13)
 
     # Top TTY statusline bar (32px height)
     topbar = Image.open(THEME_DIR / "topbar.png").convert("RGBA").resize((w, 32), Image.Resampling.NEAREST)
@@ -323,11 +330,19 @@ def render_preview(out: Path) -> None:
     rb = draw.textbbox((0, 0), right_txt, font=f_reg_14)
     draw.text((w - (rb[2] - rb[0]) - 20, 7), right_txt, fill=(*OVERLAY0, 255), font=f_reg_14)
 
-    # Boot menu box: left=24%, width=52%, top=64%, height=24%
+    # Window title strip: top=64%, left=24%, width=52%, height=30 (tmux-style tab + prompt)
     mx = int(w * 0.24)
     mw = int(w * 0.52)
-    my = int(h * 0.64)
-    mh = int(h * 0.24)
+    ty = int(h * 0.64)
+    draw.rectangle([mx, ty, mx + mw - 1, ty + 29], fill=(*SURFACE0, 255))
+    draw.rectangle([mx, ty, mx + 95, ty + 29], fill=(*MAUVE, 255))
+    tb = draw.textbbox((0, 0), "1:boot", font=f_bold_14)
+    draw.text((mx + (96 - (tb[2] - tb[0])) // 2, ty + 6), "1:boot", fill=(*CRUST, 255), font=f_bold_14)
+    draw.text((mx + 112, ty + 6), "aiyu@tty-desktop:~$ select-target", fill=(*TEXT, 255), font=f_reg_14)
+
+    # Boot menu box under the strip: top=64%+30, height=22%
+    my = ty + 30
+    mh = int(h * 0.22)
     _draw_nine_slice(bg, "menu", mx, my, mw, mh)
 
     entries = [
@@ -352,20 +367,19 @@ def render_preview(out: Path) -> None:
         draw.text((mx + pad_x + 54, cur_y + 11), label, fill=txt_color, font=font_use)
         cur_y += item_h + spacing
 
-    # Countdown progress bar (below menu: top=90%, left=24%, width=52%, height=6px)
-    py = int(h * 0.90)
-    draw.rectangle([mx, py, mx + mw, py + 6], fill=(*SURFACE0, 235), outline=(*SURFACE1, 255), width=1)
-    draw.rectangle([mx + 1, py + 1, mx + int(mw * 0.66), py + 5], fill=(*MAUVE, 255))
-
-    # Countdown label
-    cd_text = "Booting highlighted entry in 2s..."
-    cb = draw.textbbox((0, 0), cd_text, font=f_reg_13)
-    draw.text(((w - (cb[2] - cb[0])) // 2, py + 14), cd_text, fill=(*SUBTEXT0, 255), font=f_reg_13)
-
-    # Bottom key hints
-    hint = "↑/↓ select   ·   Enter boot   ·   e edit   ·   c cmdline"
-    hb = draw.textbbox((0, 0), hint, font=f_reg_13)
-    draw.text(((w - (hb[2] - hb[0])) // 2, int(h * 0.955)), hint, fill=(*OVERLAY0, 255), font=f_reg_13)
+    # Bottom statusline: bar, NORMAL badge, hints, countdown line + seconds
+    bottom = Image.open(THEME_DIR / "bottombar.png").convert("RGBA").resize((w, 32), Image.Resampling.NEAREST)
+    bg.alpha_composite(bottom, (0, h - 32))
+    bg.alpha_composite(badge, (0, h - 31))
+    nb = draw.textbbox((0, 0), "NORMAL", font=f_bold_14)
+    draw.text(((112 - (nb[2] - nb[0])) // 2, h - 25), "NORMAL", fill=(*CRUST, 255), font=f_bold_14)
+    draw.text((128, h - 25), "↑/↓ select   enter boot   e edit   c cmdline   esc back",
+              fill=(*SUBTEXT0, 255), font=f_reg_14)
+    draw.rectangle([0, h - 34, w - 1, h - 33], fill=(*SURFACE0, 255))
+    draw.rectangle([0, h - 34, int(w * 0.66), h - 33], fill=(*MAUVE, 255))
+    cd = "auto-boot in 2s"
+    cb = draw.textbbox((0, 0), cd, font=f_reg_14)
+    draw.text((w - 20 - (cb[2] - cb[0]), h - 25), cd, fill=(*MAUVE, 255), font=f_reg_14)
 
     bg.convert("RGB").save(out, format="PNG", optimize=True)
 
