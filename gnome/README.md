@@ -1,6 +1,6 @@
 # GNOME desktop kit
 
-Everything customised on this machine's GNOME (X11, Linux Mint 22.3) that is not the Zsh kit, clipsnip or the Cinnamon
+Everything customised on this machine's GNOME (GNOME 51 on Ubuntu 26.10, Wayland) that is not the Zsh kit, clipsnip or the Cinnamon
 makeover in `zsh/desktop/`. `bash apply.sh` reapplies the `gsettings` parts (no root, safe to re-run).
 Deeper detail: [`../docs/gnome-workspaces.md`](../docs/gnome-workspaces.md).
 
@@ -148,6 +148,14 @@ tab dragged out) keep mutter's placement. Undo: `gnome-extensions disable open-o
 **`login-monitors.sh`**: copies `~/.config/monitors.xml` to `/var/lib/gdm3/.config/` (sudo) so the login screen shows on
 the primary monitor with the right rotation. Re-run after changing the layout. Undo: `sudo rm /var/lib/gdm3/.config/monitors.xml`.
 Details and the GPU setup (`prime-select nvidia` on X11): [`../docs/hybrid-gpu-monitors.md`](../docs/hybrid-gpu-monitors.md).
+
+## Login screen (`login-screen.sh`)
+`pkexec bash ~/ai/gnome/login-screen.sh` gives the GDM greeter the tty-mocha look that GRUB and Plymouth use: the same
+darkened wallpaper (`/usr/share/backgrounds/tty-mocha.png`, Mocha crust `#11111b` behind it), dark style, purple accent
+(GNOME's nearest to mauve), JetBrains Mono and Papirus-Dark icons. It writes the drop-in
+`/usr/share/gdm/dconf/95-tty-mocha-settings` (`com.ubuntu.login-screen` and `org.gnome.desktop.interface` keys) and
+runs `/usr/share/gdm/generate-config`. Log out to see it. The lock screen is part of your session and keeps its own look.
+Undo: `pkexec bash ~/ai/gnome/login-screen.sh --undo`.
 
 ## GTK4 / libadwaita apps (`gtk4.css`)
 Files, Settings and other libadwaita apps read `~/.config/gtk-4.0/gtk.css` and `gtk-dark.css`. Those were symlinks to the
