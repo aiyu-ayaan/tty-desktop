@@ -17,6 +17,7 @@ Deeper detail: [`../docs/gnome-workspaces.md`](../docs/gnome-workspaces.md).
 | Tiling | Edge tiling on, `Super+Left/Right` tile | `mutter` |
 | Shell | Hot corner on, battery % shown, `Super+1..9` no longer launch dock apps | interface, `shell.keybindings` |
 | Show desktop | `Super+D` minimises all windows on the current workspace only; press again to restore them with focus | `bin/toggle-desktop` → `~/.local/bin`, custom keybinding (native `show-desktop` left unbound: it hides without minimising) |
+| Upgrade check | `ext-check` lists enabled extensions that are not ACTIVE, do not declare the running shell version, or have log lines since boot (JS errors); exit 1 if any. Run it after every Ubuntu or GNOME upgrade | `bin/ext-check` → `~/.local/bin` |
 | Open files like Windows `explorer` | `explorer` opens the home folder, `explorer .` the current folder, `explorer <path>` any path | `bin/explorer` → `~/.local/bin` (xdg-open, background) |
 | Overview / search | `Super+S` and `Super` alone open the GNOME overview. `Super+Space` and `Alt+Space` open rofi drun (if rofi installed). Window menu is on `Shift+Alt+Space`. Ulauncher was tried and removed | `wm.keybindings`, `shell.keybindings` |
 | Files | `Super+E` opens Files; Nautilus uses location entry, always thumbnails/counts, Mocha sidebar (`gtk4.css`) | `media-keys home`, `org.gnome.nautilus.preferences` |

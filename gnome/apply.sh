@@ -7,7 +7,7 @@ gs() { gsettings set "$@" || echo "skipped: $*"; }
 
 # Helper scripts (Super+Ctrl+N / Super+Ctrl+W / Super+D)
 mkdir -p ~/.local/bin
-install -m755 "$here"/bin/ws-add "$here"/bin/ws-close "$here"/bin/toggle-desktop "$here"/bin/palette "$here"/bin/explorer ~/.local/bin/
+install -m755 "$here"/bin/ws-add "$here"/bin/ws-close "$here"/bin/toggle-desktop "$here"/bin/palette "$here"/bin/explorer "$here"/bin/ext-check ~/.local/bin/
 
 # Look
 gs org.gnome.desktop.interface color-scheme prefer-dark

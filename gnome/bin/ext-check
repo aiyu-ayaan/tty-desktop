@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# ext-check: after an Ubuntu or GNOME upgrade, list enabled shell extensions that are not running cleanly.
+# Checks each enabled extension's state, whether it declares the running shell version, and how many log lines
+# since boot point into its code (JS errors and their stack traces). Exit 1 when anything needs attention.
+set -uo pipefail
+
+shell=$(gnome-shell --version | grep -o '[0-9]*' | head -1)
+log=$(journalctl --user -b -o cat --no-pager 2>/dev/null)
+enabled=$(gsettings get org.gnome.shell enabled-extensions | grep -o "'[^']*'" | tr -d "'")
+bad=0
+printf 'GNOME Shell %s\n' "$shell"
+
+for uuid in $enabled; do
+  info=$(gnome-extensions info "$uuid" 2>/dev/null)
+  state=$(sed -n 's/^ *State: //p' <<<"$info")
+  dir=$(sed -n 's/^ *Path: //p' <<<"$info")
+  notes=()
+  [ -z "$info" ] && notes+=("not installed, or installed this session (log out and back in)")
+  case $state in ""|ACTIVE) ;; *) notes+=("state $state") ;; esac
+  if [ -n "$dir" ] && ! python3 -c 'import json,sys; sys.exit(sys.argv[2] not in json.load(open(sys.argv[1]))["shell-version"])' \
+       "$dir/metadata.json" "$shell" 2>/dev/null; then
+    notes+=("metadata.json does not list shell $shell")
+  fi
+  errors=$(grep -c "extensions/$uuid/" <<<"$log")
+  [ "$errors" -gt 0 ] && notes+=("$errors log lines since boot: journalctl --user -b -o cat | grep '$uuid'")
+
+  if [ ${#notes[@]} -eq 0 ]; then
+    printf '[ ok ] %s\n' "$uuid"
+  else
+    bad=1
+    printf '[fail] %s\n' "$uuid"
+    printf '         %s\n' "${notes[@]}"
+  fi
+done
+exit $bad
