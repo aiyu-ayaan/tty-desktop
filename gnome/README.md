@@ -154,9 +154,11 @@ Details and the GPU setup (`prime-select nvidia` on X11): [`../docs/hybrid-gpu-m
 
 ## Login screen (`login-screen.sh`)
 `pkexec bash ~/ai/gnome/login-screen.sh` gives the GDM greeter the tty-mocha look that GRUB and Plymouth use: the same
-darkened wallpaper (`/usr/share/backgrounds/tty-mocha.png`, Mocha crust `#11111b` behind it), dark style, purple accent
+darkened wallpaper (`/usr/share/backgrounds/tty-mocha.png`), drawn once per monitor and cover-scaled by the
+`extensions/tty-greeter@aiyu.local` extension (installed to `/usr/share/gnome-shell/extensions/`, enabled for the
+greeter only), so portrait, laptop and 1440p screens each get a whole picture instead of one image stretched across all, dark style, purple accent
 (GNOME's nearest to mauve), JetBrains Mono and Papirus-Dark icons. It writes the drop-in
-`/usr/share/gdm/dconf/95-tty-mocha-settings` (`com.ubuntu.login-screen` and `org.gnome.desktop.interface` keys) and
+`/usr/share/gdm/dconf/95-tty-mocha-settings` (`org.gnome.shell`, `com.ubuntu.login-screen` and `org.gnome.desktop.interface` keys) and
 runs `/usr/share/gdm/generate-config`. Log out to see it. The lock screen is part of your session and keeps its own look.
 Undo: `pkexec bash ~/ai/gnome/login-screen.sh --undo`.
 

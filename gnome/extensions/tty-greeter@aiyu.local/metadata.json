@@ -1,0 +1,7 @@
+{
+  "uuid": "tty-greeter@aiyu.local",
+  "name": "tty greeter",
+  "description": "Login screen (GDM) wallpaper drawn once per monitor, cover-scaled, instead of one image stretched across every screen. Installed system-wide by gnome/login-screen.sh.",
+  "shell-version": ["48", "49", "50", "51"],
+  "session-modes": ["gdm"]
+}
