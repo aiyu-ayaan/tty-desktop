@@ -145,6 +145,20 @@ stage,
 .message-list-controls .button.button {
   background-color: #313244; border-radius: 2px; }
 .notification-banner .notification-button.notification-button:hover { background-color: #45475a; }
+/* Shell 48+: the banner wraps a .message card; flatten it so the banner reads as one terminal box */
+.notification-banner .message.message { background-color: transparent; border: none; border-radius: 0; }
+.message:second-in-stack.message { background-color: #181825; }
+.message:lower-in-stack.message { background-color: #11111b; border-color: #313244; }
+.message .message-header .message-source-title.message-source-title { color: #cba6f7; }
+.message .message-header .event-time.event-time { color: #6c7086; }
+.message .message-header .message-source-icon.message-source-icon { color: #cba6f7; }
+.message .message-header .message-expand-button.message-expand-button,
+.message .message-header .message-close-button.message-close-button,
+.message-notification-group .message-collapse-button.message-collapse-button {
+  border-radius: 2px; background-color: transparent; color: #a6adc8; }
+.message .message-header .message-expand-button.message-expand-button:hover,
+.message-notification-group .message-collapse-button.message-collapse-button:hover { background-color: #313244; color: #cdd6f4; }
+.message .message-header .message-close-button.message-close-button:hover { background-color: #f38ba8; color: #11111b; }
 
 /* ---- Alt+Tab, OSD, overview, search -------------------------------------------------- */
 .switcher-list.switcher-list { background-color: #181825; border: 1px solid #45475a; border-radius: 4px; box-shadow: none; }
@@ -155,7 +169,11 @@ stage,
 .osd-window.osd-window { background-color: #181825; color: #cdd6f4; border: 1px solid #45475a; border-radius: 4px;
   box-shadow: none; }
 .osd-window .level.level { -barlevel-height: 4px; -barlevel-border-radius: 0;
-  -barlevel-background-color: #45475a; -barlevel-active-background-color: #cba6f7; }
+  -barlevel-background-color: #45475a; -barlevel-active-background-color: #cba6f7;
+  -barlevel-overdrive-color: #f38ba8; }
+.osd-window.osd-window { border-left: 3px solid #cba6f7; border-radius: 2px; font-weight: 600; }
+.osd-window StIcon { color: #cba6f7; }
+.osd-monitor-label.osd-monitor-label { background-color: #cba6f7; color: #11111b; border-radius: 2px; font-weight: 700; }
 .search-entry.search-entry { background-color: #181825; color: #cdd6f4; border: 1px solid #45475a; border-radius: 2px;
   box-shadow: none; caret-color: #cba6f7; selection-background-color: #cba6f7; selected-color: #11111b; }
 .search-entry.search-entry:focus { border-color: #cba6f7; background-color: #1e1e2e; }
