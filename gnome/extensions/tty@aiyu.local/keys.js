@@ -1,4 +1,4 @@
-// Keyboard layer: focus windows by direction or in order, column tiling and swaps, window hints, the scratchpad terminal
+// Keyboard layer: focus windows by direction or in order, column tiling (tiling.js), window hints, the scratchpad terminal
 // and the Super+/ shortcut sheet.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -9,11 +9,8 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
-import {columns, parseShortcuts, pickDirectional} from './util.js';
-// Mutter 49 dropped get_maximized()/MaximizeFlags args; support both.
-const isMax = w => w.is_maximized ? w.is_maximized() : w.get_maximized() === Meta.MaximizeFlags.BOTH;
-const doMax = w => w.get_maximized ? w.maximize(Meta.MaximizeFlags.BOTH) : w.maximize();
-const unMax = w => w.get_maximized ? w.unmaximize(Meta.MaximizeFlags.BOTH) : w.unmaximize();
+import {parseShortcuts, pickDirectional} from './util.js';
+import {SCRATCH_ROLE, Tiler, isMax, unMax} from './tiling.js';
 
 function candidates() {
     const ws = global.workspace_manager.get_active_workspace();
@@ -86,7 +83,6 @@ function showHints() {
 }
 
 // Super+Shift+Return: one drop-down GNOME Terminal, found by its X11 window role (zsh rewrites titles).
-const SCRATCH_ROLE = 'tty-scratchpad';
 
 function placeScratch(win) {
     const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
@@ -127,38 +123,6 @@ function toggleScratch() {
     win.unminimize();
     placeScratch(win);
     win.activate(global.get_current_time());
-}
-
-function place(w, r) {
-    if (w.is_fullscreen())
-        w.unmake_fullscreen();
-    if (isMax(w))
-        unMax(w);
-    w.move_resize_frame(true, r.x, r.y, r.width, r.height);
-}
-
-// Super+T: tile the focused monitor's windows into equal columns, keeping their left-to-right order
-function tileColumns() {
-    const mon = global.display.focus_window?.get_monitor() ?? global.display.get_current_monitor();
-    const wins = candidates()
-        .filter(w => w.get_monitor() === mon && w.allows_resize() && w.get_role() !== SCRATCH_ROLE)
-        .sort((a, b) => a.get_frame_rect().x - b.get_frame_rect().x);
-    const area = Main.layoutManager.getWorkAreaForMonitor(mon);
-    columns(area, wins.length).forEach((r, i) => place(wins[i], r));
-}
-
-// Super+Shift+H/L: swap places with the nearest window on that side
-function swapDirection(dx) {
-    const cur = global.display.focus_window;
-    if (!cur)
-        return;
-    const pts = candidates().filter(w => w !== cur).map(w => ({w, ...center(w.get_frame_rect())}));
-    const other = pickDirectional(center(cur.get_frame_rect()), pts, dx)?.w;
-    if (!other)
-        return;
-    const a = cur.get_frame_rect(), b = other.get_frame_rect();
-    place(cur, b);
-    place(other, a);
 }
 
 export function showCheatsheet(path) {
@@ -214,12 +178,16 @@ export class Keys {
         add('focus-prev', () => focusCycle(-1));
         add('window-hints', showHints);
         add('scratchpad', toggleScratch);
-        add('tile-columns', tileColumns);
-        add('swap-left', () => swapDirection(-1));
-        add('swap-right', () => swapDirection(1));
+        this._tiler = new Tiler();
+        add('tile-columns', () => this._tiler.toggle());
+        add('swap-left', () => this._tiler.swap(-1));
+        add('swap-right', () => this._tiler.swap(1));
+        add('column-narrower', () => this._tiler.resize(-1));
+        add('column-wider', () => this._tiler.resize(1));
     }
 
     destroy() {
         this._names.forEach(n => Main.wm.removeKeybinding(n));
+        this._tiler.destroy();
     }
 }

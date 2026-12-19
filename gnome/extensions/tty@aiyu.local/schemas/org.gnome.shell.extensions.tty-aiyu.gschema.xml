@@ -31,7 +31,7 @@
     </key>
     <key name="tile-columns" type="as">
       <default><![CDATA[['<Super>t']]]></default>
-      <summary>Tile the focused monitor's windows into equal columns</summary>
+      <summary>Turn live column tiling on or off for the current workspace</summary>
     </key>
     <key name="swap-left" type="as">
       <default><![CDATA[['<Super><Shift>h']]]></default>
@@ -40,6 +40,14 @@
     <key name="swap-right" type="as">
       <default><![CDATA[['<Super><Shift>l']]]></default>
       <summary>Swap the focused window with its right neighbour</summary>
+    </key>
+    <key name="column-narrower" type="as">
+      <default><![CDATA[['<Super><Shift>bracketleft']]]></default>
+      <summary>Make the focused column narrower</summary>
+    </key>
+    <key name="column-wider" type="as">
+      <default><![CDATA[['<Super><Shift>bracketright']]]></default>
+      <summary>Make the focused column wider</summary>
     </key>
     <key name="snip-area" type="as">
       <default><![CDATA[['<Super><Shift>s', '<Shift>Print']]]></default>
