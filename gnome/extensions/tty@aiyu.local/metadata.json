@@ -2,6 +2,6 @@
   "uuid": "tty@aiyu.local",
   "name": "tty",
   "description": "Terminal-style GNOME Shell: Catppuccin Mocha monospace theme, statusline top bar (workspaces, focused window, media, cpu/mem/net, clock), sudo-style polkit prompt, keyboard focus keys and a Super+/ shortcut sheet.",
-  "shell-version": ["46"],
+  "shell-version": ["48", "49", "50", "51"],
   "settings-schema": "org.gnome.shell.extensions.tty-aiyu"
 }

@@ -147,7 +147,7 @@ class Card extends PopupMenu.PopupBaseMenuItem {
         super._init({reactive: false, can_focus: false, style_class: 'tty-card'});
         this.add_child(new St.Icon({gicon: gicon ?? new Gio.ThemedIcon({name: 'audio-x-generic-symbolic'}),
             icon_size: 40, style_class: 'tty-card-art', y_align: Clutter.ActorAlign.CENTER}));
-        const text = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        const text = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         for (const [str, cls] of [[title, 'tty-card-title'], [source, 'tty-card-source']]) {
             const l = new St.Label({text: str, style_class: cls});
             l.clutter_text.ellipsize = Pango.EllipsizeMode.END;
@@ -379,7 +379,10 @@ export class Statusline {
     constructor(settings) {
         const panel = Main.panel;
         this._activities = panel.statusArea.activities;
-        this._activities?.container.hide();
+        // Shell 50+ shows workspace dots here and re-shows it itself: keep it hidden
+        const act = this._activities?.container;
+        act?.hide();
+        this._actId = act?.connect('notify::visible', () => act.visible && act.hide());
 
         this._left = new St.BoxLayout({style_class: 'tty-left'});
         this._workspaces = new Workspaces();
@@ -428,6 +431,8 @@ export class Statusline {
         [this._workspaces, this._title, this._media, this._stats].forEach(p => p.destroy());
         this._left.destroy();
         this._right.destroy();
+        if (this._actId)
+            this._activities.container.disconnect(this._actId);
         this._activities?.container.show();
     }
 }

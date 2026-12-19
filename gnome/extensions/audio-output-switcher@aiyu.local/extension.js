@@ -94,7 +94,7 @@ class OutputItem extends PopupMenu.PopupBaseMenuItem {
             gicon: Gio.ThemedIcon.new_from_names(output.icons),
             style_class: 'popup-menu-icon',
         }));
-        const text = new St.BoxLayout({vertical: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        const text = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         text.add_child(new St.Label({text: output.title}));
         const sub = [output.subtitle, output.missing && 'not detected'].filter(Boolean).join(' · ');
         if (sub)

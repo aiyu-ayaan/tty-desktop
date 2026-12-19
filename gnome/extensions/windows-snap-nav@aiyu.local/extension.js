@@ -3,6 +3,10 @@ import Shell from 'gi://Shell';
 import Gio from 'gi://Gio';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+// Mutter 49 dropped get_maximized()/MaximizeFlags args; support both.
+const isMax = w => w.is_maximized ? w.is_maximized() : w.get_maximized() === Meta.MaximizeFlags.BOTH;
+const doMax = w => w.get_maximized ? w.maximize(Meta.MaximizeFlags.BOTH) : w.maximize();
+const unMax = w => w.get_maximized ? w.unmaximize(Meta.MaximizeFlags.BOTH) : w.unmaximize();
 
 const MUTTER_SCHEMA = 'org.gnome.mutter.keybindings';
 const WM_SCHEMA = 'org.gnome.desktop.wm.keybindings';
@@ -92,7 +96,7 @@ export default class WindowsSnapNav extends Extension {
 
     _detectSlot(window) {
         if (!window) return null;
-        if (window.get_maximized() === Meta.MaximizeFlags.BOTH) {
+        if (isMax(window)) {
             return { type: 'maximized', monitorIndex: window.get_monitor() };
         }
 
@@ -167,8 +171,8 @@ export default class WindowsSnapNav extends Extension {
             h = wa.height - halfH;
         }
 
-        if (window.get_maximized()) {
-            window.unmaximize(Meta.MaximizeFlags.BOTH);
+        if (isMax(window)) {
+            unMax(window);
         }
 
         if (window.get_monitor() !== monitorIndex) {
@@ -227,8 +231,8 @@ export default class WindowsSnapNav extends Extension {
     }
 
     _onSnapRight(window) {
-        if (window.get_maximized()) {
-            window.unmaximize(Meta.MaximizeFlags.BOTH);
+        if (isMax(window)) {
+            unMax(window);
             return;
         }
 
@@ -251,8 +255,8 @@ export default class WindowsSnapNav extends Extension {
     }
 
     _onSnapLeft(window) {
-        if (window.get_maximized()) {
-            window.unmaximize(Meta.MaximizeFlags.BOTH);
+        if (isMax(window)) {
+            unMax(window);
             return;
         }
 
@@ -277,13 +281,13 @@ export default class WindowsSnapNav extends Extension {
     _onSnapUp(window) {
         const curSlot = this._detectSlot(window);
 
-        if (window.get_maximized()) {
+        if (isMax(window)) {
             return;
         }
 
         if (!curSlot) {
             window._savedFloatingRect = window.get_frame_rect();
-            window.maximize(Meta.MaximizeFlags.BOTH);
+            doMax(window);
         } else if (curSlot.type === 'left') {
             this._applySlot(window, curSlot.monitorIndex, 'top-left');
         } else if (curSlot.type === 'right') {
@@ -293,13 +297,13 @@ export default class WindowsSnapNav extends Extension {
         } else if (curSlot.type === 'bottom-right') {
             this._applySlot(window, curSlot.monitorIndex, 'right');
         } else if (curSlot.type === 'top-left' || curSlot.type === 'top-right') {
-            window.maximize(Meta.MaximizeFlags.BOTH);
+            doMax(window);
         }
     }
 
     _onSnapDown(window) {
-        if (window.get_maximized()) {
-            window.unmaximize(Meta.MaximizeFlags.BOTH);
+        if (isMax(window)) {
+            unMax(window);
             return;
         }
 
@@ -331,12 +335,12 @@ export default class WindowsSnapNav extends Extension {
         const targetMon = monitors[targetIdx];
 
         const curSlot = this._detectSlot(window);
-        const wasMaximized = window.get_maximized() === Meta.MaximizeFlags.BOTH;
+        const wasMaximized = isMax(window);
 
         if (wasMaximized) {
-            window.unmaximize(Meta.MaximizeFlags.BOTH);
+            unMax(window);
             window.move_to_monitor(targetMon);
-            window.maximize(Meta.MaximizeFlags.BOTH);
+            doMax(window);
         } else if (curSlot && curSlot.type !== 'maximized') {
             this._applySlot(window, targetMon, curSlot.type);
         } else {

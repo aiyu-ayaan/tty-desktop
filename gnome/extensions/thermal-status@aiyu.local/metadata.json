@@ -2,5 +2,5 @@
   "uuid": "thermal-status@aiyu.local",
   "name": "Thermal Status",
   "description": "Top-bar CPU/GPU temperature, fan speed and power draw (ASUS TUF).",
-  "shell-version": ["46"]
+  "shell-version": ["46", "47", "48", "49", "50", "51"]
 }

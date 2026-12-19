@@ -225,7 +225,7 @@ const BrightnessRow = GObject.registerClass(
 class BrightnessRow extends PopupMenu.PopupBaseMenuItem {
     _init(name, onChange) {
         super._init({activate: false, style_class: 'display-brightness-row'});
-        const box = new St.BoxLayout({vertical: true, x_expand: true, style: 'spacing: 6px;'});
+        const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, style: 'spacing: 6px;'});
         const header = new St.BoxLayout({x_expand: true});
         header.add_child(new St.Label({text: name, x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
         this._percent = new St.Label({text: '…', style: 'font-feature-settings: "tnum";'});

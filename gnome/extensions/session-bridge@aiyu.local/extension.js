@@ -5,6 +5,10 @@ import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+// Mutter 49 dropped get_maximized()/MaximizeFlags args; support both.
+const isMax = w => w.is_maximized ? w.is_maximized() : w.get_maximized() === Meta.MaximizeFlags.BOTH;
+const doMax = w => w.get_maximized ? w.maximize(Meta.MaximizeFlags.BOTH) : w.maximize();
+const unMax = w => w.get_maximized ? w.unmaximize(Meta.MaximizeFlags.BOTH) : w.unmaximize();
 
 // Wayland replacement for the xdotool/xprop calls in toggle-desktop, ws-add and
 // clipsnip. Call with: gdbus call --session --dest org.aiyu.SessionBridge \
@@ -33,7 +37,7 @@ const alive = w => w.get_compositor_private() !== null;
 export default class SessionBridge extends Extension {
     enable() {
         this._hidden = new Map(); // workspace index -> [Meta.Window] we minimised
-        this._keyboard = Clutter.get_default_backend().get_default_seat()
+        this._keyboard = (Clutter.get_default_backend?.() ?? global.stage.context.get_backend()).get_default_seat()
             .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
         this._dbus = Gio.DBusExportedObject.wrapJSObject(IFACE, this);
         this._dbus.export(Gio.DBus.session, '/org/aiyu/SessionBridge');
@@ -184,10 +188,10 @@ export default class SessionBridge extends Extension {
         } else if (!w || w.get_window_type() !== Meta.WindowType.NORMAL) {
             return;
         } else if (dir === 'up') {
-            if (w.get_maximized() === Meta.MaximizeFlags.BOTH)
-                w.unmaximize(Meta.MaximizeFlags.BOTH);
+            if (isMax(w))
+                unMax(w);
             else if (w.can_maximize())
-                w.maximize(Meta.MaximizeFlags.BOTH);
+                doMax(w);
         } else if (w.can_minimize()) {
             w.minimize();
         }

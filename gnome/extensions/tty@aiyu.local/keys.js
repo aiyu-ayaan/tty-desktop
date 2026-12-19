@@ -10,6 +10,10 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import {parseShortcuts, pickDirectional} from './util.js';
+// Mutter 49 dropped get_maximized()/MaximizeFlags args; support both.
+const isMax = w => w.is_maximized ? w.is_maximized() : w.get_maximized() === Meta.MaximizeFlags.BOTH;
+const doMax = w => w.get_maximized ? w.maximize(Meta.MaximizeFlags.BOTH) : w.maximize();
+const unMax = w => w.get_maximized ? w.unmaximize(Meta.MaximizeFlags.BOTH) : w.unmaximize();
 
 function candidates() {
     const ws = global.workspace_manager.get_active_workspace();
@@ -87,8 +91,8 @@ const SCRATCH_ROLE = 'tty-scratchpad';
 function placeScratch(win) {
     const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
     const w = Math.round(area.width * 0.7), h = Math.round(area.height * 0.45);
-    if (win.get_maximized())
-        win.unmaximize(Meta.MaximizeFlags.BOTH);
+    if (isMax(win))
+        unMax(win);
     win.move_resize_frame(true, area.x + Math.round((area.width - w) / 2), area.y, w, h);
     win.make_above();
     win.change_workspace(global.workspace_manager.get_active_workspace());
@@ -138,7 +142,7 @@ export function showCheatsheet(path) {
 
     // Sections flow into three columns, balanced by row count
     const sections = parseShortcuts(md);
-    const cols = [0, 1, 2].map(() => ({box: new St.BoxLayout({vertical: true, style_class: 'tty-cheatsheet-col'}), n: 0}));
+    const cols = [0, 1, 2].map(() => ({box: new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'tty-cheatsheet-col'}), n: 0}));
     for (const s of sections) {
         const col = cols.reduce((a, b) => b.n < a.n ? b : a);
         col.n += s.rows.length + 2;
