@@ -24,7 +24,7 @@ function windowLabel(win) {
 // Windows that belong to one workspace (sticky windows on other monitors belong to all of them)
 function workspaceWindows(ws) {
     return global.display.get_tab_list(Meta.TabList.NORMAL, ws)
-        .filter(w => !w.is_on_all_workspaces() && !w.skip_taskbar);
+        .filter(w => !w.is_on_all_workspaces() && !w.skip_taskbar && w.get_compositor_private() !== null);
 }
 
 const readProc = path => decoder.decode(GLib.file_get_contents(path)[1]);
@@ -47,7 +47,15 @@ class Workspaces {
             this._wm.connect('notify::n-workspaces', () => this._rebind()),
             this._wm.connect('active-workspace-changed', () => this._queue()),
         ];
-        this._focusId = global.display.connect('notify::focus-window', () => this._queue());
+        this._dispIds = [
+            global.display.connect('notify::focus-window', () => this._queue()),
+            global.display.connect('window-demands-attention', () => this._queue()),
+            global.display.connect('window-marked-urgent', () => this._queue()),
+        ];
+        this._wmIds = [
+            global.window_manager.connect('minimize', () => this._queue()),
+            global.window_manager.connect('unminimize', () => this._queue()),
+        ];
         this._rebind();
     }
 
@@ -78,17 +86,18 @@ class Workspaces {
         for (let i = 0; i < this._wm.n_workspaces; i++) {
             const ws = this._wm.get_workspace_by_index(i);
             const wins = workspaceWindows(ws);
+            const top = wins.find(w => !w.minimized) ?? wins[0];
             const btn = new St.Button({
                 style_class: 'tty-ws',
-                label: wins.length ? `${i + 1}:${windowLabel(wins[0])}` : `${i + 1}`,
+                label: top ? `${i + 1}:${windowLabel(top)}` : `${i + 1}`,
                 y_align: Clutter.ActorAlign.CENTER,
             });
             if (i === active)
                 btn.add_style_class_name('tty-ws-active');
+            else if (wins.some(w => w.demands_attention || w.urgent))
+                btn.add_style_class_name('tty-ws-urgent');
             else if (!wins.length)
                 btn.add_style_class_name('tty-ws-empty');
-            if (wins.some(w => w.demands_attention || w.urgent))
-                btn.add_style_class_name('tty-ws-urgent');
             btn.connect('clicked', () => ws.activate(global.get_current_time()));
             this.actor.add_child(btn);
         }
@@ -99,7 +108,8 @@ class Workspaces {
             GLib.source_remove(this._idle);
         this._wsSignals.forEach(([ws, id]) => ws.disconnect(id));
         this._ids.forEach(id => this._wm.disconnect(id));
-        global.display.disconnect(this._focusId);
+        this._dispIds.forEach(id => global.display.disconnect(id));
+        this._wmIds.forEach(id => global.window_manager.disconnect(id));
         this.actor.destroy();
     }
 }
