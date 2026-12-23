@@ -24,6 +24,7 @@ gs org.gnome.mutter workspaces-only-on-primary false
 # Isolation: Alt+Tab only lists windows of the current workspace (dash isolation is the workspace-isolation extension below)
 gs org.gnome.shell.app-switcher current-workspace-only true
 gs org.gnome.mutter edge-tiling true
+gs org.gnome.mutter check-alive-timeout 15000
 for i in 1 2 3 4; do
   gs org.gnome.desktop.wm.keybindings switch-to-workspace-$i "['<Super>$i']"
   gs org.gnome.desktop.wm.keybindings move-to-workspace-$i "['<Super><Shift>$i']"
